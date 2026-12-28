@@ -1,8 +1,0 @@
-{
-  "appId": "com.firhus.adimsayar",
-  "appName": "Firhus Adımsayar",
-  "webDir": "www",
-  "server": {
-    "androidScheme": "https"
-  }
-}
