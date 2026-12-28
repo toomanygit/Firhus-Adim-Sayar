@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f766e" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Firhus Adımsayar" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>Firhus Adımsayar</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      padding-top: var(--safe-top);
+      padding-bottom: var(--safe-bottom);
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .btn-press { transition: transform 0.14s ease, background-color 0.2s ease, opacity 0.2s ease; }
+    .btn-press:active { transform: scale(0.96); }
+    .progress-ring-circle {
+      transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+    @keyframes slideInToast {
+      from { opacity: 0; transform: translate(-50%, -14px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-active {
+      animation: slideInToast 0.28s ease forwards;
+    }
+    .toggle-checkbox:checked + .toggle-label {
+      background-color: #0d9488;
+    }
+    .toggle-checkbox:checked + .toggle-label .toggle-dot {
+      transform: translateX(18px);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 flex flex-col">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-20 backdrop-blur-md bg-slate-50/90 dark:bg-slate-950/90 border-b border-slate-200/80 dark:border-slate-800/80">
+    <div class="max-w-lg mx-auto px-4 h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <i data-lucide="footprints" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0 leading-tight">
+          <h1 class="font-bold text-[15px] tracking-tight truncate">Firhus Adımsayar</h1>
+          <p id="headerSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Hazır • Sensör bekliyor</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="installBtn" type="button" aria-label="Telefona Ekle" title="Android & iOS'a Ekle"
+          class="btn-press w-9 h-9 rounded-xl bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center">
+          <i data-lucide="smartphone" class="w-4 h-4"></i>
+        </button>
+        <button id="notifBellBtn" type="button" aria-label="Uyarılar" title="Uyarı Ayarları"
+          class="btn-press relative w-9 h-9 rounded-xl bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center">
+          <i data-lucide="bell" class="w-4 h-4"></i>
+          <span id="notifDot" class="absolute top-2 right-2 w-2 h-2 rounded-full bg-teal-500"></span>
+        </button>
+        <button id="themeBtn" type="button" aria-label="Tema" title="Tema Değiştir"
+          class="btn-press w-9 h-9 rounded-xl bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center">
+          <i data-lucide="moon" class="w-4 h-4" id="themeIcon"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 w-full max-w-lg mx-auto px-4 pt-4 pb-24">
+
+    <!-- TAB 1: ADIM (HOME) -->
+    <section id="tab-home" class="space-y-4">
+
+      <!-- Main Step Ring Card -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-semibold uppercase tracking-wide text-teal-700 dark:text-teal-400">Bugünkü İlerleme</span>
+          <span id="goalBadge" class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300">
+            Hedef: 8.000
+          </span>
+        </div>
+
+        <!-- Circular Progress -->
+        <div class="relative flex items-center justify-center my-2">
+          <svg class="w-52 h-52" viewBox="0 0 200 200" aria-label="Adım ilerleme halkası">
+            <circle cx="100" cy="100" r="84" fill="none" stroke="currentColor" stroke-width="14"
+              class="text-slate-100 dark:text-slate-800" />
+            <circle id="progressCircle" cx="100" cy="100" r="84" fill="none" stroke="url(#tealGrad)" stroke-width="14"
+              stroke-linecap="round" class="progress-ring-circle"
+              stroke-dasharray="527.79" stroke-dashoffset="527.79" />
+            <defs>
+              <linearGradient id="tealGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#14b8a6" />
+                <stop offset="100%" stop-color="#059669" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+            <span id="stepCountDisplay" class="text-4xl font-extrabold tracking-tight tabular-nums">0</span>
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5">adım</span>
+            <span id="percentDisplay" class="text-xs font-bold text-teal-600 dark:text-teal-400 mt-1">%0 tamamlandı</span>
+          </div>
+        </div>
+
+        <!-- Metrics Row -->
+        <div class="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+          <div class="text-center p-2 rounded-2xl bg-slate-50 dark:bg-slate-800/50">
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Mesafe</p>
+            <p id="distDisplay" class="text-sm font-bold tabular-nums mt-0.5">0.00 km</p>
+          </div>
+          <div class="text-center p-2 rounded-2xl bg-slate-50 dark:bg-slate-800/50">
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Kalori</p>
+            <p id="calDisplay" class="text-sm font-bold tabular-nums mt-0.5">0 kcal</p>
+          </div>
+          <div class="text-center p-2 rounded-2xl bg-slate-50 dark:bg-slate-800/50">
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Süre</p>
+            <p id="timeDisplay" class="text-sm font-bold tabular-nums mt-0.5">0 dk</p>
+          </div>
+        </div>
+
+        <!-- Sensor & Control Buttons -->
+        <div class="flex gap-2 mt-4">
+          <button id="toggleTrackingBtn" type="button"
+            class="btn-press flex-1 h-11 rounded-2xl bg-teal-600 hover:bg-teal-500 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm shadow-teal-600/20">
+            <i data-lucide="play" class="w-4 h-4" id="trackIcon"></i>
+            <span id="trackLabel">Takibi Başlat</span>
+          </button>
+          <button id="resetStepsBtn" type="button" aria-label="Sıfırla" title="Bugünü Sıfırla"
+            class="btn-press w-11 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Quick Test Controls -->
+        <div class="flex items-center justify-between gap-1.5 mt-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+          <span class="text-[11px] text-slate-400 dark:text-slate-500">Hızlı test:</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-add="100" class="add-step-btn btn-press px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">+100</button>
+            <button type="button" data-add="500" class="add-step-btn btn-press px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">+500</button>
+            <button type="button" data-add="2000" class="add-step-btn btn-press px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300">+2.000</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mini Status Cards (Prayer & Moon Quick Glance) -->
+      <div class="grid grid-cols-2 gap-3">
+        <button type="button" id="quickPrayerCard" class="btn-press text-left bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm">
+          <div class="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400 text-[11px] font-semibold">
+            <i data-lucide="compass" class="w-3.5 h-3.5"></i>
+            <span id="miniPrayerName">Sıradaki Vakit</span>
+          </div>
+          <p id="miniPrayerCountdown" class="text-base font-extrabold tabular-nums mt-1">--:--:--</p>
+          <p id="miniPrayerCity" class="text-[11px] text-slate-400 truncate mt-0.5">Yükleniyor...</p>
+        </button>
+
+        <button type="button" id="quickMoonCard" class="btn-press text-left bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-3.5 shadow-sm">
+          <div class="flex items-center gap-1.5 text-indigo-600 dark:text-indigo-400 text-[11px] font-semibold">
+            <i data-lucide="moon-star" class="w-3.5 h-3.5"></i>
+            <span>Ay Durumu</span>
+          </div>
+          <p id="miniMoonPhase" class="text-sm font-bold mt-1 truncate">Hesaplanıyor</p>
+          <p id="miniMoonAge" class="text-[11px] text-slate-400 truncate mt-0.5">-- günlük</p>
+        </button>
+      </div>
+
+      <!-- Healthy Walking Tip Card -->
+      <div class="bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/40 dark:to-teal-950/30 border border-emerald-200/70 dark:border-emerald-900/50 rounded-3xl p-4">
+        <div class="flex items-center justify-between mb-2">
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-800 dark:text-emerald-300">
+            <i data-lucide="heart-pulse" class="w-4 h-4"></i>
+            Sağlıklı Yürüyüş İpucu
+          </span>
+          <button id="nextTipBtn" type="button" class="btn-press text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
+            <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+            Yeni
+          </button>
+        </div>
+        <p id="healthTipText" class="text-sm leading-relaxed text-slate-700 dark:text-slate-200"></p>
+      </div>
+
+      <!-- Milestone Progress Chips -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Hedef Durakları</h2>
+          <span id="milestoneSummary" class="text-xs font-semibold text-teal-600 dark:text-teal-400">0 / 4 ulaşıldı</span>
+        </div>
+        <div class="grid grid-cols-4 gap-2" id="milestoneGrid"></div>
+      </div>
+
+      <!-- Daily History Archive Card -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <i data-lucide="calendar-days" class="w-4 h-4 text-teal-600 dark:text-teal-400"></i>
+            <h2 class="text-xs font-bold uppercase tracking-wide text-slate-600 dark:text-slate-300">Geçmiş Günler Arşivi</h2>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="archiveTodayBtn" type="button"
+              class="btn-press px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 text-[11px] font-semibold">
+              Günü Arşivle
+            </button>
+            <button id="exportCsvBtn" type="button" title="CSV Dışa Aktar"
+              class="btn-press w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 flex items-center justify-center">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Archive Summary Stats -->
+        <div class="grid grid-cols-3 gap-2">
+          <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/50 p-2.5 text-center">
+            <p class="text-[10px] text-slate-500 dark:text-slate-400">Toplam</p>
+            <p id="archTotalSteps" class="text-xs font-extrabold tabular-nums mt-0.5">0</p>
+          </div>
+          <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/50 p-2.5 text-center">
+            <p class="text-[10px] text-slate-500 dark:text-slate-400">Ortalama</p>
+            <p id="archAvgSteps" class="text-xs font-extrabold tabular-nums mt-0.5">0</p>
+          </div>
+          <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/50 p-2.5 text-center">
+            <p class="text-[10px] text-slate-500 dark:text-slate-400">En İyi Gün</p>
+            <p id="archBestSteps" class="text-xs font-extrabold tabular-nums mt-0.5">0</p>
+          </div>
+        </div>
+
+        <!-- Last 7 Days Bar Chart -->
+        <div>
+          <p class="text-[11px] text-slate-400 dark:text-slate-500 mb-2">Son 7 Gün</p>
+          <div id="weeklyChart" class="grid grid-cols-7 gap-1.5 items-end h-24 pt-2"></div>
+        </div>
+
+        <!-- Archived Days List -->
+        <div id="archiveList" class="space-y-2 max-h-64 overflow-y-auto no-scrollbar"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: KEŞFET (YÜRÜYÜŞTE BİLGİ KATEGORİLERİ) -->
+    <section id="tab-explore" class="hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold">Yürürken Keşfet</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Kısa bilgileri okuyun veya sesli dinleyin</p>
+        </div>
+        <button id="stopReadingBtn" type="button" class="hidden btn-press px-3 py-1.5 rounded-xl bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 text-xs font-semibold flex items-center gap-1">
+          <i data-lucide="square" class="w-3 h-3"></i>
+          Durdur
+        </button>
+      </div>
+
+      <!-- Category Chips -->
+      <div id="exploreCats" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+      <!-- Info Cards List -->
+      <div id="exploreList" class="space-y-3"></div>
+    </section>
+
+    <!-- TAB 3: ASTRONOMİ & NAMAZ -->
+    <section id="tab-sky" class="hidden space-y-4">
+
+      <!-- Astronomy Moon Card -->
+      <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-3xl p-5 shadow-md border border-indigo-800/40">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-2">
+            <i data-lucide="moon-star" class="w-4 h-4 text-amber-300"></i>
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-200">Astronomi • Ay Durumu</span>
+          </div>
+          <span id="hijriDateBadge" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-white/10 text-indigo-100"></span>
+        </div>
+
+        <div class="flex items-center gap-5">
+          <div id="moonSvgContainer" class="w-24 h-24 shrink-0 flex items-center justify-center"></div>
+          <div class="min-w-0 flex-1 space-y-1">
+            <h2 id="moonPhaseTitle" class="text-xl font-bold truncate">—</h2>
+            <p id="moonAgeText" class="text-sm text-indigo-200">Ay yaşı: — gün</p>
+            <p id="moonIllumText" class="text-xs text-indigo-300">Aydınlanma: %—</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 mt-5 pt-4 border-t border-white/10 text-xs">
+          <div class="bg-white/5 rounded-2xl p-3">
+            <p class="text-indigo-300">Sonraki Dolunay</p>
+            <p id="nextFullMoonText" class="font-bold text-white mt-0.5">—</p>
+          </div>
+          <div class="bg-white/5 rounded-2xl p-3">
+            <p class="text-indigo-300">Sonraki Yeni Ay</p>
+            <p id="nextNewMoonText" class="font-bold text-white mt-0.5">—</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Prayer Times Card -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 shadow-sm">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <i data-lucide="compass" class="w-4 h-4 text-emerald-600 dark:text-emerald-400"></i>
+            <h2 class="text-sm font-bold">Namaz Vakitleri</h2>
+          </div>
+          <select id="citySelect" aria-label="Şehir seçin"
+            class="text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-xl px-2.5 py-1.5 border border-slate-200 dark:border-slate-700 focus:outline-none">
+            <option value="Manisa">Manisa (Alaşehir)</option>
+            <option value="Istanbul">İstanbul</option>
+            <option value="Ankara">Ankara</option>
+            <option value="Izmir">İzmir</option>
+            <option value="Bursa">Bursa</option>
+            <option value="Konya">Konya</option>
+            <option value="Antalya">Antalya</option>
+            <option value="Adana">Adana</option>
+            <option value="Gaziantep">Gaziantep</option>
+            <option value="Trabzon">Trabzon</option>
+          </select>
+        </div>
+
+        <!-- Countdown Banner -->
+        <div class="rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white p-4 flex items-center justify-between mb-4">
+          <div>
+            <p id="nextPrayerLabel" class="text-xs text-emerald-100 font-medium">Sıradaki vakit</p>
+            <p id="nextPrayerTime" class="text-lg font-extrabold mt-0.5">--:--</p>
+          </div>
+          <div class="text-right">
+            <p class="text-[11px] text-emerald-100">Kalan süre</p>
+            <p id="prayerCountdownMain" class="text-2xl font-extrabold tabular-nums tracking-tight">--:--:--</p>
+          </div>
+        </div>
+
+        <div id="prayerTimesList" class="grid grid-cols-3 gap-2"></div>
+        <p id="prayerSourceNote" class="text-[11px] text-slate-400 mt-3 text-center">Vakitler yükleniyor...</p>
+      </div>
+    </section>
+
+    <!-- TAB 4: AYARLAR & UYARILAR -->
+    <section id="tab-settings" class="hidden space-y-4">
+      <h2 class="text-lg font-bold">Hedef & Uyarı Ayarları</h2>
+
+      <!-- Personal Step Goal Settings -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 shadow-sm space-y-3">
+        <h3 class="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Günlük Hedef ve Vücut Bilgisi</h3>
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label for="goalInput" class="block text-[11px] text-slate-500 mb-1">Hedef Adım</label>
+            <input id="goalInput" type="number" min="1000" max="50000" step="500"
+              class="w-full h-10 px-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div>
+            <label for="strideInput" class="block text-[11px] text-slate-500 mb-1">Adım (cm)</label>
+            <input id="strideInput" type="number" min="40" max="120" step="1"
+              class="w-full h-10 px-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div>
+            <label for="weightInput" class="block text-[11px] text-slate-500 mb-1">Kilo (kg)</label>
+            <input id="weightInput" type="number" min="30" max="200" step="1"
+              class="w-full h-10 px-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+        </div>
+        <button id="saveGoalBtn" type="button"
+          class="btn-press w-full h-10 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold">
+          Hedef Bilgilerini Kaydet
+        </button>
+      </div>
+
+      <!-- Alert Toggles -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-4 shadow-sm space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">Uyarı ve Bildirimler</h3>
+          <button id="requestPermBtn" type="button" class="text-[11px] font-semibold text-teal-600 dark:text-teal-400">İzin İste</button>
+        </div>
+
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <p class="text-sm font-semibold">Hedef adım bildirimleri</p>
+            <p class="text-[11px] text-slate-500">%25, %50, %75 ve %100 duraklarında uyarır</p>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer shrink-0">
+            <input type="checkbox" id="optStepAlert" class="sr-only toggle-checkbox" />
+            <div class="toggle-label w-11 h-6 bg-slate-300 dark:bg-slate-700 rounded-full transition-colors relative">
+              <div class="toggle-dot w-4 h-4 bg-white rounded-full absolute top-1 left-1 transition-transform"></div>
+            </div>
+          </label>
+        </div>
+
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <p class="text-sm font-semibold">Namaz vakti uyarısı</p>
+            <p class="text-[11px] text-slate-500">Vakte 15 dk kala ve vakit girdiğinde bildirir</p>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer shrink-0">
+            <input type="checkbox" id="optPrayerAlert" class="sr-only toggle-checkbox" />
+            <div class="toggle-label w-11 h-6 bg-slate-300 dark:bg-slate-700 rounded-full transition-colors relative">
+              <div class="toggle-dot w-4 h-4 bg-white rounded-full absolute top-1 left-1 transition-transform"></div>
+            </div>
+          </label>
+        </div>
+
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <p class="text-sm font-semibold">Astronomi (Ay) uyarısı</p>
+            <p class="text-[11px] text-slate-500">Dolunay veya Yeni Ay günlerinde bilgi verir</p>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer shrink-0">
+            <input type="checkbox" id="optMoonAlert" class="sr-only toggle-checkbox" />
+            <div class="toggle-label w-11 h-6 bg-slate-300 dark:bg-slate-700 rounded-full transition-colors relative">
+              <div class="toggle-dot w-4 h-4 bg-white rounded-full absolute top-1 left-1 transition-transform"></div>
+            </div>
+          </label>
+        </div>
+
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <p class="text-sm font-semibold">Su & hareket hatırlatıcısı</p>
+            <p class="text-[11px] text-slate-500">Uygulama açıkken her 30 dakikada hatırlatır</p>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer shrink-0">
+            <input type="checkbox" id="optWaterAlert" class="sr-only toggle-checkbox" />
+            <div class="toggle-label w-11 h-6 bg-slate-300 dark:bg-slate-700 rounded-full transition-colors relative">
+              <div class="toggle-dot w-4 h-4 bg-white rounded-full absolute top-1 left-1 transition-transform"></div>
+            </div>
+          </label>
+        </div>
+
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <p class="text-sm font-semibold">Sesli / titreşimli uyarı</p>
+            <p class="text-[11px] text-slate-500">Uyarı geldiğinde hafif ses ve titreşim verir</p>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer shrink-0">
+            <input type="checkbox" id="optSoundAlert" class="sr-only toggle-checkbox" />
+            <div class="toggle-label w-11 h-6 bg-slate-300 dark:bg-slate-700 rounded-full transition-colors relative">
+              <div class="toggle-dot w-4 h-4 bg-white rounded-full absolute top-1 left-1 transition-transform"></div>
+            </div>
+          </label>
+        </div>
+
+        <button id="testAlertBtn" type="button"
+          class="btn-press w-full h-10 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold">
+          Örnek Bildirim Gönder
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Tab Navigation -->
+  <nav class="fixed bottom-0 inset-x-0 z-20 backdrop-blur-md bg-white/95 dark:bg-slate-950/95 border-t border-slate-200/80 dark:border-slate-800/80"
+       style="padding-bottom: var(--safe-bottom);">
+    <div class="max-w-lg mx-auto px-2 h-16 grid grid-cols-4 items-center">
+      <button type="button" data-tab="home" class="nav-tab flex flex-col items-center justify-center gap-1 py-1 text-teal-600 dark:text-teal-400 font-semibold text-[11px]">
+        <i data-lucide="footprints" class="w-5 h-5"></i>
+        <span>Adım</span>
+      </button>
+      <button type="button" data-tab="explore" class="nav-tab flex flex-col items-center justify-center gap-1 py-1 text-slate-500 dark:text-slate-400 font-medium text-[11px]">
+        <i data-lucide="compass" class="w-5 h-5"></i>
+        <span>Keşfet</span>
+      </button>
+      <button type="button" data-tab="sky" class="nav-tab flex flex-col items-center justify-center gap-1 py-1 text-slate-500 dark:text-slate-400 font-medium text-[11px]">
+        <i data-lucide="moon-star" class="w-5 h-5"></i>
+        <span>Gökyüzü</span>
+      </button>
+      <button type="button" data-tab="settings" class="nav-tab flex flex-col items-center justify-center gap-1 py-1 text-slate-500 dark:text-slate-400 font-medium text-[11px]">
+        <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+        <span>Ayarlar</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Install Guide Modal -->
+  <div id="installModal" class="hidden fixed inset-0 z-40 bg-black/50 flex items-end sm:items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-2xl border border-slate-200 dark:border-slate-800">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold flex items-center gap-2">
+          <i data-lucide="smartphone" class="w-5 h-5 text-teal-600"></i>
+          Android & iOS'a Yükle
+        </h3>
+        <button id="closeInstallModal" type="button" aria-label="Kapat" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="space-y-3 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70">
+          <p class="font-bold text-slate-800 dark:text-slate-100 mb-1">iPhone (iOS — Safari)</p>
+          <p>Paylaş simgesine dokunun → <strong>Ana Ekrana Ekle</strong> seçin. Hareket sensörü için "Takibi Başlat" dediğinizde izin isteğini onaylayın.</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/70">
+          <p class="font-bold text-slate-800 dark:text-slate-100 mb-1">Android (Chrome)</p>
+          <p>Sağ üstteki <strong>⋮</strong> menüsüne dokunun → <strong>Ana ekrana ekle</strong> veya <strong>Uygulamayı yükle</strong> seçin.</p>
+        </div>
+      </div>
+      <button id="okInstallModal" type="button" class="btn-press mt-4 w-full h-10 rounded-xl bg-teal-600 text-white font-semibold text-xs">Tamam</button>
+    </div>
+  </div>
+
+  <!-- In-App Toast Banner -->
+  <div id="toastBanner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 max-w-[92vw] sm:max-w-sm px-4 py-2.5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-xl flex items-center gap-2">
+    <i data-lucide="bell-ring" class="w-4 h-4 text-teal-400 dark:text-teal-600 shrink-0"></i>
+    <span id="toastText">Bildirim</span>
+  </div>
+
+  <script>
+    // Safe Storage Helpers
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+    function saveJSON(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {}
+    }
+
+    const HEALTH_TIPS = [
+      "Tempolu yürüyüş sırasında omuzlarınızı geride ve gevşek tutmak bel ve boyun ağrısını azaltır.",
+      "Her 2.000 adımda bir birkaç yudum su içmek enerji seviyenizi yürüyüş boyunca dengede tutar.",
+      "Yemekten sonra yapılan 15 dakikalık hafif yürüyüş, kan şekeri dengesini destekler.",
+      "Haftada toplam 150 dakika orta tempolu yürüyüş kalp ve damar sağlığına önemli katkı sağlar.",
+      "Yürüyüşe başlamadan önce ayak bileklerinizi ve baldırlarınızı 2 dakika esnetin.",
+      "Sabah gün ışığında yürümek biyolojik saatinizi düzenler ve gece uykusunu iyileştirir.",
+      "Adım atarken önce topuğun yere değip parmak uçlarına doğru yuvarlanması eklemleri korur."
+    ];
+
+    const EXPLORE_ITEMS = [
+      { id: 't1', cat: 'Teknoloji', title: 'Giyilebilir Sensörler Adımı Nasıl Sayar?', body: 'Telefon ve akıllı saatlerdeki üç eksenli ivmeölçerler, yürürken oluşan ritmik ivme dalgalarını algılayıp salınım gürültüsünü filtreleyerek adım sayısını hesaplar.' },
+      { id: 't2', cat: 'Teknoloji', title: 'Düşük Enerjili Bluetooth (BLE) Nedir?', body: 'Akıllı saatler ve kulaklıklar klasik Bluetooth yerine BLE kullanarak çok az pil tüketir ve sağlık verilerini gün boyu telefona aktarır.' },
+      { id: 's1', cat: 'Sağlık', title: 'Günde 8.000 Adım Neden Anlamlı Bir Hedef?', body: 'Araştırmalar, düzenli olarak günde 7.000–8.000 adım civarına ulaşmanın hareketsiz yaşam risklerini önemli ölçüde azalttığını gösteriyor.' },
+      { id: 's2', cat: 'Sağlık', title: 'Burundan Nefes Almanın Faydası', body: 'Yürüyüşte burundan nefes alıp vermek havayı nemlendirir, filtreler ve oksijen kullanımını daha verimli hale getirir.' },
+      { id: 'sp1', cat: 'Spor', title: 'Tempo Nasıl Ölçülür? (Kadans)', body: 'Dakikada yaklaşık 100 adım ve üzeri genellikle orta tempolu yürüyüş olarak kabul edilir; yürürken konuşabiliyor ama şarkı söyleyemiyorsanız tempo idealdir.' },
+      { id: 'sp2', cat: 'Spor', title: 'Aralıklı Yürüyüş Yöntemi', body: '3 dakika rahat yürüyüşün ardından 2 dakika hızlı tempo uygulamak dayanıklılığı artırır ve kalori harcamasını yükseltir.' },
+      { id: 'h1', cat: 'Haber', title: 'Kısa Yürüyüş Molaları ve İş Verimi', body: 'Uzmanlar masa başında çalışanlara her saat başı 2–5 dakikalık kısa hareket molaları vererek odaklanmayı artırmayı öneriyor.' },
+      { id: 'h2', cat: 'Haber', title: 'Şehirlerde Yürünebilirlik Trendi', body: 'Modern şehircilikte 15 dakikalık kent yaklaşımı, temel ihtiyaçlara yürüyerek ulaşmayı destekleyerek günlük aktif yaşamı kolaylaştırıyor.' },
+      { id: 'tr1', cat: 'Tarih', title: 'Antik Dönemde Mesafe Ölçümü: Adım', body: 'Eski Roma’da bin çift adım anlamına gelen "mille passus" birimi, günümüzde kullanılan "mil" mesafe ölçüsünün kökenini oluşturmuştur.' },
+      { id: 'tr2', cat: 'Tarih', title: 'Yürüyüşün Düşünürlere İlhamı', body: 'Aristoteles’ten Nietzsche’ye pek çok düşünür, uzun yürüyüşleri yaratıcı düşünmenin ve problem çözmenin doğal bir yolu olarak görmüştür.' },
+      { id: 'tr3', cat: 'Tarih', title: 'İpek Yolu ve Uzun Kervan Yürüyüşleri', body: 'Yüzyıllar boyunca tüccarlar ve yolcular Asya ile Avrupa arasında günde ortalama 25–35 kilometre yürüyerek kültür ve ticaret köprüleri kurdu.' }
+    ];
+
+    function getLocalDateKey(date = new Date()) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    let todayKey = getLocalDateKey();
+
+    // State
+    let state = {
+      steps: loadJSON(`firhus_steps_${todayKey}`, 0),
+      goal: loadJSON('firhus_goal', 8000),
+      strideCm: loadJSON('firhus_stride', 72),
+      weightKg: loadJSON('firhus_weight', 75),
+      darkMode: loadJSON('firhus_dark', false),
+      city: loadJSON('firhus_city', 'Manisa'),
+      reachedMilestones: loadJSON(`firhus_milestones_${todayKey}`, []),
+      history: loadJSON('firhus_history', {}),
+      alerts: loadJSON('firhus_alerts', {
+        step: true,
+        prayer: true,
+        moon: true,
+        water: false,
+        sound: true
+      })
+    };
+
+    let trackingActive = false;
+    let tipIndex = 0;
+    let exploreCat = 'Tümü';
+    let lastAccelTime = 0;
+    let lastAccelMag = 0;
+    let toastTimer = null;
+    let waterTimer = null;
+    let prayerTimings = null;
+    let notifiedPrayers = {};
+    let audioCtx = null;
+
+    // DOM Refs
+    const stepCountDisplay = document.getElementById('stepCountDisplay');
+    const percentDisplay = document.getElementById('percentDisplay');
+    const progressCircle = document.getElementById('progressCircle');
+    const goalBadge = document.getElementById('goalBadge');
+    const distDisplay = document.getElementById('distDisplay');
+    const calDisplay = document.getElementById('calDisplay');
+    const timeDisplay = document.getElementById('timeDisplay');
+    const toggleTrackingBtn = document.getElementById('toggleTrackingBtn');
+    const trackIcon = document.getElementById('trackIcon');
+    const trackLabel = document.getElementById('trackLabel');
+    const headerSubtitle = document.getElementById('headerSubtitle');
+    const milestoneGrid = document.getElementById('milestoneGrid');
+    const milestoneSummary = document.getElementById('milestoneSummary');
+    const healthTipText = document.getElementById('healthTipText');
+    const toastBanner = document.getElementById('toastBanner');
+    const toastText = document.getElementById('toastText');
+    const stopReadingBtn = document.getElementById('stopReadingBtn');
+    const citySelect = document.getElementById('citySelect');
+
+    const CIRCUMFERENCE = 2 * Math.PI * 84; // 527.79
+
+    function formatNumber(n) {
+      return n.toLocaleString('tr-TR');
+    }
+
+    function playChime() {
+      if (!state.alerts.sound) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, audioCtx.currentTime);
+        osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.36);
+      } catch (e) {}
+      try {
+        if (navigator.vibrate) navigator.vibrate([40, 30, 40]);
+      } catch (e) {}
+    }
+
+    function notifyUser(title, body, force = false) {
+      toastText.textContent = `${title}: ${body}`;
+      toastBanner.classList.remove('hidden');
+      toastBanner.classList.remove('toast-active');
+      void toastBanner.offsetWidth;
+      toastBanner.classList.add('toast-active');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastBanner.classList.add('hidden'), 3800);
+
+      if (force || state.alerts.sound) playChime();
+
+      try {
+        if ('Notification' in window && Notification.permission === 'granted') {
+          new Notification(title, { body });
+        }
+      } catch (e) {}
+    }
+
+    function updateStepUI() {
+      const pct = state.goal > 0 ? Math.min(100, Math.round((state.steps / state.goal) * 100)) : 0;
+      const offset = CIRCUMFERENCE - (pct / 100) * CIRCUMFERENCE;
+      const distKm = (state.steps * state.strideCm) / 100000;
+      const cal = Math.round(distKm * state.weightKg * 0.72);
+      const mins = Math.round(state.steps / 100);
+
+      stepCountDisplay.textContent = formatNumber(state.steps);
+      percentDisplay.textContent = `%${pct} tamamlandı`;
+      progressCircle.style.strokeDashoffset = String(offset);
+      goalBadge.textContent = `Hedef: ${formatNumber(state.goal)}`;
+      distDisplay.textContent = `${distKm.toFixed(2)} km`;
+      calDisplay.textContent = `${formatNumber(cal)} kcal`;
+      timeDisplay.textContent = `${mins} dk`;
+
+      // Milestones
+      const levels = [25, 50, 75, 100];
+      let reachedCount = 0;
+      milestoneGrid.innerHTML = levels.map(lv => {
+        const target = Math.round((state.goal * lv) / 100);
+        const done = state.steps >= target;
+        if (done) reachedCount += 1;
+        return `
+          <div class="rounded-2xl p-2 text-center border ${done ? 'bg-teal-50 dark:bg-teal-950/50 border-teal-300 dark:border-teal-700 text-teal-800 dark:text-teal-300' : 'bg-slate-50 dark:bg-slate-800/50 border-slate-200/70 dark:border-slate-700/60 text-slate-400'}">
+            <p class="text-xs font-extrabold">%${lv}</p>
+            <p class="text-[10px] font-medium mt-0.5 tabular-nums">${formatNumber(target)}</p>
+          </div>
+        `;
+      }).join('');
+      milestoneSummary.textContent = `${reachedCount} / 4 ulaşıldı`;
+    }
+
+    function checkMilestones() {
+      if (!state.alerts.step) return;
+      const levels = [
+        { p: 25, msg: 'Harika başlangıç! Hedefinizin dörtte birine ulaştınız.' },
+        { p: 50, msg: 'Yarı yolu geçtiniz! Temponuzu koruyun.' },
+        { p: 75, msg: 'Çok az kaldı! Günlük hedefin %75’i tamam.' },
+        { p: 100, msg: 'Tebrikler! Günlük adım hedefinize ulaştınız!' }
+      ];
+      let changed = false;
+      levels.forEach(item => {
+        const needed = Math.round((state.goal * item.p) / 100);
+        if (state.steps >= needed && !state.reachedMilestones.includes(item.p)) {
+          state.reachedMilestones.push(item.p);
+          changed = true;
+          notifyUser(`Firhus Hedef (%${item.p})`, item.msg);
+        }
+      });
+      if (changed) saveJSON(`firhus_milestones_${todayKey}`, state.reachedMilestones);
+    }
+
+    function calcMetrics(steps) {
+      const distKm = (steps * state.strideCm) / 100000;
+      const cal = Math.round(distKm * state.weightKg * 0.72);
+      const mins = Math.round(steps / 100);
+      return { distKm, cal, mins };
+    }
+
+    function syncTodayToHistory() {
+      const m = calcMetrics(state.steps);
+      state.history[todayKey] = {
+        steps: state.steps,
+        goal: state.goal,
+        distKm: Number(m.distKm.toFixed(2)),
+        cal: m.cal,
+        mins: m.mins,
+        archived: Boolean(state.history[todayKey] && state.history[todayKey].archived)
+      };
+      saveJSON('firhus_history', state.history);
+      saveJSON('firhus_last_active_day', todayKey);
+    }
+
+    function checkDayRollover() {
+      const currentKey = getLocalDateKey();
+      const lastActive = loadJSON('firhus_last_active_day', null);
+      if (lastActive && lastActive !== currentKey) {
+        if (state.history[lastActive]) {
+          state.history[lastActive].archived = true;
+        }
+        saveJSON('firhus_history', state.history);
+        todayKey = currentKey;
+        state.steps = loadJSON(`firhus_steps_${todayKey}`, 0);
+        state.reachedMilestones = loadJSON(`firhus_milestones_${todayKey}`, []);
+        saveJSON('firhus_last_active_day', todayKey);
+        updateStepUI();
+        renderArchive();
+        notifyUser('Yeni Gün Başladı', `${formatTurkishDate(lastActive)} arşive kaydedildi.`);
+      }
+    }
+
+    function formatTurkishDate(isoKey) {
+      try {
+        const [y, m, d] = isoKey.split('-').map(Number);
+        const dt = new Date(y, m - 1, d);
+        return dt.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+      } catch (e) {
+        return isoKey;
+      }
+    }
+
+    function renderArchive() {
+      const keys = Object.keys(state.history).sort((a, b) => b.localeCompare(a));
+      const archivedKeys = keys.filter(k => state.history[k] && (k !== todayKey || state.history[k].steps > 0));
+
+      const totalSteps = archivedKeys.reduce((sum, k) => sum + (state.history[k].steps || 0), 0);
+      const avgSteps = archivedKeys.length > 0 ? Math.round(totalSteps / archivedKeys.length) : 0;
+      const bestSteps = archivedKeys.reduce((mx, k) => Math.max(mx, state.history[k].steps || 0), 0);
+
+      document.getElementById('archTotalSteps').textContent = formatNumber(totalSteps);
+      document.getElementById('archAvgSteps').textContent = formatNumber(avgSteps);
+      document.getElementById('archBestSteps').textContent = formatNumber(bestSteps);
+
+      // Last 7 days bar chart
+      const dayNames = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
+      const days = [];
+      let maxVal = Math.max(state.goal || 8000, 100);
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const k = getLocalDateKey(d);
+        const val = k === todayKey ? state.steps : ((state.history[k] && state.history[k].steps) || 0);
+        if (val > maxVal) maxVal = val;
+        days.push({ key: k, label: dayNames[d.getDay()], val, isToday: k === todayKey });
+      }
+
+      document.getElementById('weeklyChart').innerHTML = days.map(item => {
+        const hPct = item.val > 0 ? Math.max(10, Math.round((item.val / maxVal) * 100)) : 4;
+        const barColor = item.isToday
+          ? 'bg-teal-600 dark:bg-teal-400'
+          : (item.val >= state.goal ? 'bg-emerald-500 dark:bg-emerald-400' : 'bg-slate-300 dark:bg-slate-700');
+        return `
+          <div class="flex flex-col items-center justify-end h-full gap-1">
+            <div class="w-full rounded-t-lg transition-all ${barColor}" style="height:${hPct}%;" title="${item.key}: ${formatNumber(item.val)} adım"></div>
+            <span class="text-[10px] ${item.isToday ? 'font-bold text-teal-700 dark:text-teal-300' : 'text-slate-400'}">${item.label}</span>
+          </div>
+        `;
+      }).join('');
+
+      const listEl = document.getElementById('archiveList');
+      const pastKeys = keys.filter(k => k !== todayKey || (state.history[k] && state.history[k].archived));
+
+      if (pastKeys.length === 0) {
+        listEl.innerHTML = `
+          <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/40 p-4 text-center text-xs text-slate-500 dark:text-slate-400">
+            Henüz geçmiş gün kaydı yok. Gün bitiminde otomatik arşivlenir veya <strong>Günü Arşivle</strong> düğmesiyle kaydedebilirsiniz.
+          </div>
+        `;
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      listEl.innerHTML = pastKeys.map(k => {
+        const rec = state.history[k];
+        const goal = rec.goal || state.goal;
+        const pct = goal > 0 ? Math.round(((rec.steps || 0) / goal) * 100) : 0;
+        const done = pct >= 100;
+        return `
+          <div class="flex items-center justify-between gap-2 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60 px-3 py-2.5">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">${formatTurkishDate(k)}</span>
+                ${done ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-teal-100 dark:bg-teal-950/70 text-teal-700 dark:text-teal-300">Hedef</span>' : ''}
+              </div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
+                ${formatNumber(rec.steps || 0)} adım • ${(rec.distKm || 0).toFixed(2)} km • ${formatNumber(rec.cal || 0)} kcal (%${pct})
+              </p>
+            </div>
+            <button type="button" data-del-day="${k}" aria-label="Kaydı sil"
+              class="del-arch-btn btn-press w-7 h-7 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 flex items-center justify-center shrink-0">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function addSteps(amount) {
+      checkDayRollover();
+      state.steps += amount;
+      saveJSON(`firhus_steps_${todayKey}`, state.steps);
+      syncTodayToHistory();
+      updateStepUI();
+      renderArchive();
+      checkMilestones();
+    }
+
+    // Real Motion Sensor Step Detection (Android + iOS 13+)
+    function onDeviceMotion(e) {
+      const acc = e.accelerationIncludingGravity;
+      if (!acc) return;
+      const mag = Math.sqrt((acc.x || 0) ** 2 + (acc.y || 0) ** 2 + (acc.z || 0) ** 2);
+      const now = Date.now();
+      const delta = Math.abs(mag - lastAccelMag);
+      if (delta > 3.2 && mag > 11.2 && now - lastAccelTime > 330) {
+        lastAccelTime = now;
+        addSteps(1);
+      }
+      lastAccelMag = mag;
+    }
+
+    async function toggleTracking() {
+      if (!trackingActive) {
+        // iOS 13+ permission request
+        if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+          try {
+            const res = await DeviceMotionEvent.requestPermission();
+            if (res !== 'granted') {
+              notifyUser('Sensör İzni', 'Hareket sensörü izni verilmedi. Hızlı test düğmelerini kullanabilirsiniz.');
+              return;
+            }
+          } catch (err) {
+            notifyUser('Sensör Bilgisi', 'Bu cihazda hareket sensörü izni alınamadı.');
+          }
+        }
+        window.addEventListener('devicemotion', onDeviceMotion);
+        trackingActive = true;
+        toggleTrackingBtn.className = 'btn-press flex-1 h-11 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm';
+        trackIcon.setAttribute('data-lucide', 'pause');
+        trackLabel.textContent = 'Takibi Durdur';
+        headerSubtitle.textContent = 'Aktif • Hareket sensörü dinleniyor';
+        notifyUser('Takip Başladı', 'Adımlarınız artık algılanıyor.');
+      } else {
+        window.removeEventListener('devicemotion', onDeviceMotion);
+        trackingActive = false;
+        toggleTrackingBtn.className = 'btn-press flex-1 h-11 rounded-2xl bg-teal-600 hover:bg-teal-500 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm shadow-teal-600/20';
+        trackIcon.setAttribute('data-lucide', 'play');
+        trackLabel.textContent = 'Takibi Başlat';
+        headerSubtitle.textContent = 'Duraklatıldı';
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Explore Tab
+    function renderExplore() {
+      const cats = ['Tümü', 'Haber', 'Spor', 'Teknoloji', 'Sağlık', 'Tarih'];
+      document.getElementById('exploreCats').innerHTML = cats.map(c => `
+        <button type="button" data-ecat="${c}"
+          class="ecat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors ${exploreCat === c ? 'bg-teal-600 text-white' : 'bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300'}">
+          ${c}
+        </button>
+      `).join('');
+
+      const list = exploreCat === 'Tümü' ? EXPLORE_ITEMS : EXPLORE_ITEMS.filter(i => i.cat === exploreCat);
+      document.getElementById('exploreList').innerHTML = list.map(item => `
+        <article class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 dark:bg-teal-950/60 dark:text-teal-300">${item.cat}</span>
+            <button type="button" data-speak-id="${item.id}" class="speak-card-btn btn-press px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[11px] font-semibold flex items-center gap-1">
+              <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+              Dinle
+            </button>
+          </div>
+          <h3 class="text-sm font-bold text-slate-800 dark:text-slate-100">${item.title}</h3>
+          <p class="text-xs leading-relaxed text-slate-600 dark:text-slate-300 mt-1.5">${item.body}</p>
+        </article>
+      `).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function speakArticle(item) {
+      if (!('speechSynthesis' in window)) {
+        notifyUser('Sesli Okuma', 'Cihazınız sesli okumayı desteklemiyor.');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(`${item.title}. ${item.body}`);
+      u.lang = 'tr-TR';
+      u.rate = 0.96;
+      const voices = window.speechSynthesis.getVoices();
+      const tr = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('tr'));
+      if (tr) u.voice = tr;
+      u.onstart = () => stopReadingBtn.classList.remove('hidden');
+      u.onend = () => stopReadingBtn.classList.add('hidden');
+      u.onerror = () => stopReadingBtn.classList.add('hidden');
+      window.speechSynthesis.speak(u);
+    }
+
+    // Astronomy / Moon Phase Calculation (Synodic Month)
+    function computeMoonData(date = new Date()) {
+      const synodic = 29.530588853;
+      const knownNewMoon = Date.UTC(2000, 0, 6, 18, 14, 0);
+      const daysSince = (date.getTime() - knownNewMoon) / 86400000;
+      const age = ((daysSince % synodic) + synodic) % synodic;
+      const phase = age / synodic; // 0..1
+      const illumination = Math.round(((1 - Math.cos(2 * Math.PI * phase)) / 2) * 100);
+
+      let name = 'Yeni Ay';
+      if (age < 1.85) name = 'Yeni Ay';
+      else if (age < 5.54) name = 'Hilal (Büyüyen)';
+      else if (age < 9.23) name = 'İlk Dördün';
+      else if (age < 12.92) name = 'Şişkin Ay (Büyüyen)';
+      else if (age < 16.61) name = 'Dolunay';
+      else if (age < 20.30) name = 'Şişkin Ay (Küçülen)';
+      else if (age < 23.99) name = 'Son Dördün';
+      else if (age < 27.68) name = 'Hilal (Küçülen)';
+      else name = 'Yeni Ay';
+
+      const daysToFull = age <= 14.765 ? (14.765 - age) : (synodic - age + 14.765);
+      const daysToNew = synodic - age;
+
+      return { age, phase, illumination, name, daysToFull, daysToNew };
+    }
+
+    function renderMoonSVG(phase) {
+      const r = 40;
+      const cx = 50;
+      const cy = 50;
+      // Illumination sweep factor
+      const isWaxing = phase <= 0.5;
+      const rx = Math.abs(Math.cos(2 * Math.PI * phase)) * r;
+      const sweepOuter = isWaxing ? 1 : 0;
+      const sweepInner = (phase <= 0.25 || (phase > 0.5 && phase <= 0.75)) ? (isWaxing ? 0 : 1) : (isWaxing ? 1 : 0);
+
+      const d = `M ${cx} ${cy - r} A ${r} ${r} 0 0 ${sweepOuter} ${cx} ${cy + r} A ${rx} ${r} 0 0 ${sweepInner} ${cx} ${cy - r} Z`;
+
+      return `
+        <svg viewBox="0 0 100 100" class="w-24 h-24 drop-shadow-lg" aria-label="Ay evresi görseli">
+          <circle cx="${cx}" cy="${cy}" r="${r}" fill="#1e293b" stroke="#475569" stroke-width="1.5" />
+          <path d="${d}" fill="#fde68a" />
+        </svg>
+      `;
+    }
+
+    function renderAstronomy() {
+      const m = computeMoonData(new Date());
+      document.getElementById('moonSvgContainer').innerHTML = renderMoonSVG(m.phase);
+      document.getElementById('moonPhaseTitle').textContent = m.name;
+      document.getElementById('moonAgeText').textContent = `Ay yaşı: ${m.age.toFixed(1)} gün`;
+      document.getElementById('moonIllumText').textContent = `Aydınlanma: %${m.illumination}`;
+      document.getElementById('nextFullMoonText').textContent = m.daysToFull < 1 ? 'Bugün' : `${Math.round(m.daysToFull)} gün sonra`;
+      document.getElementById('nextNewMoonText').textContent = m.daysToNew < 1 ? 'Bugün' : `${Math.round(m.daysToNew)} gün sonra`;
+
+      document.getElementById('miniMoonPhase').textContent = m.name;
+      document.getElementById('miniMoonAge').textContent = `${m.age.toFixed(1)} günlük • %${m.illumination}`;
+
+      try {
+        const hijri = new Intl.DateTimeFormat('tr-TR-u-ca-islamic', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date());
+        document.getElementById('hijriDateBadge').textContent = hijri;
+      } catch (e) {
+        document.getElementById('hijriDateBadge').textContent = new Date().toLocaleDateString('tr-TR');
+      }
+
+      if (state.alerts.moon && (m.name === 'Dolunay' || m.name === 'Yeni Ay')) {
+        const key = `firhus_moon_seen_${todayKey}`;
+        if (!loadJSON(key, false)) {
+          saveJSON(key, true);
+          notifyUser('Astronomi Uyarısı', `Bugün gökyüzünde ${m.name} evresi gözlemlenebilir.`);
+        }
+      }
+    }
+
+    // Prayer Times via Aladhan API (Diyanet method=13) with Offline Fallback
+    const FALLBACK_PRAYERS = {
+      Fajr: '06:48', Sunrise: '08:17', Dhuhr: '13:13', Asr: '15:39', Maghrib: '18:01', Isha: '19:24'
+    };
+
+    const PRAYER_LABELS = [
+      { key: 'Fajr', label: 'İmsak' },
+      { key: 'Sunrise', label: 'Güneş' },
+      { key: 'Dhuhr', label: 'Öğle' },
+      { key: 'Asr', label: 'İkindi' },
+      { key: 'Maghrib', label: 'Akşam' },
+      { key: 'Isha', label: 'Yatsı' }
+    ];
+
+    async function fetchPrayerTimes(city) {
+      const noteEl = document.getElementById('prayerSourceNote');
+      noteEl.textContent = `${city} için vakitler yükleniyor...`;
+      document.getElementById('miniPrayerCity').textContent = city;
+
+      try {
+        const url = `https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(city)}&country=Turkey&method=13`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('API hatası');
+        const json = await res.json();
+        const t = json.data.timings;
+        prayerTimings = {
+          Fajr: t.Fajr.slice(0, 5),
+          Sunrise: t.Sunrise.slice(0, 5),
+          Dhuhr: t.Dhuhr.slice(0, 5),
+          Asr: t.Asr.slice(0, 5),
+          Maghrib: t.Maghrib.slice(0, 5),
+          Isha: t.Isha.slice(0, 5)
+        };
+        noteEl.textContent = `Kaynak: Diyanet yöntemi (${city}, canlı)`;
+      } catch (e) {
+        prayerTimings = FALLBACK_PRAYERS;
+        noteEl.textContent = `Çevrimdışı / yaklaşık vakitler gösteriliyor (${city})`;
+      }
+      renderPrayerList();
+      updatePrayerCountdown();
+    }
+
+    function renderPrayerList() {
+      if (!prayerTimings) return;
+      document.getElementById('prayerTimesList').innerHTML = PRAYER_LABELS.map(p => `
+        <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/70 p-2.5 text-center border border-slate-100 dark:border-slate-700/50">
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">${p.label}</p>
+          <p class="text-sm font-bold tabular-nums mt-0.5">${prayerTimings[p.key]}</p>
+        </div>
+      `).join('');
+    }
+
+    function updatePrayerCountdown() {
+      if (!prayerTimings) return;
+      const now = new Date();
+      const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      let next = null;
+
+      for (const p of PRAYER_LABELS) {
+        const [hh, mm] = prayerTimings[p.key].split(':').map(Number);
+        const tSec = hh * 3600 + mm * 60;
+        if (tSec > nowSec) {
+          next = { ...p, time: prayerTimings[p.key], diff: tSec - nowSec };
+          break;
+        }
+      }
+
+      if (!next) {
+        const [hh, mm] = prayerTimings.Fajr.split(':').map(Number);
+        const tSec = hh * 3600 + mm * 60 + 86400;
+        next = { key: 'Fajr', label: 'İmsak', time: prayerTimings.Fajr, diff: tSec - nowSec };
+      }
+
+      const h = Math.floor(next.diff / 3600);
+      const m = Math.floor((next.diff % 3600) / 60);
+      const s = next.diff % 60;
+      const formatted = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+
+      document.getElementById('nextPrayerLabel').textContent = `Sıradaki: ${next.label}`;
+      document.getElementById('nextPrayerTime').textContent = next.time;
+      document.getElementById('prayerCountdownMain').textContent = formatted;
+      document.getElementById('miniPrayerName').textContent = `${next.label} (${next.time})`;
+      document.getElementById('miniPrayerCountdown').textContent = formatted;
+
+      // Prayer Alert (15 min before)
+      if (state.alerts.prayer && next.diff <= 900 && next.diff > 895) {
+        const k = `${todayKey}_${next.key}_15`;
+        if (!notifiedPrayers[k]) {
+          notifiedPrayers[k] = true;
+          notifyUser('Namaz Vakti Uyarısı', `${next.label} vaktine 15 dakika kaldı (${next.time}).`);
+        }
+      }
+    }
+
+    // Theme & Navigation
+    function applyTheme() {
+      const icon = document.getElementById('themeIcon');
+      if (state.darkMode) {
+        document.documentElement.classList.add('dark');
+        icon.setAttribute('data-lucide', 'sun');
+      } else {
+        document.documentElement.classList.remove('dark');
+        icon.setAttribute('data-lucide', 'moon');
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function switchTab(tab) {
+      ['home', 'explore', 'sky', 'settings'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = `nav-tab flex flex-col items-center justify-center gap-1 py-1 text-[11px] ${active ? 'text-teal-600 dark:text-teal-400 font-semibold' : 'text-slate-500 dark:text-slate-400 font-medium'}`;
+      });
+    }
+
+    function syncWaterTimer() {
+      if (waterTimer) clearInterval(waterTimer);
+      if (state.alerts.water) {
+        waterTimer = setInterval(() => {
+          notifyUser('Sağlık Hatırlatıcısı', 'Bir bardak su içmeyi ve kısa bir esneme yapmayı unutmayın.');
+        }, 30 * 60 * 1000);
+      }
+    }
+
+    function loadSettingsUI() {
+      document.getElementById('goalInput').value = state.goal;
+      document.getElementById('strideInput').value = state.strideCm;
+      document.getElementById('weightInput').value = state.weightKg;
+      document.getElementById('optStepAlert').checked = state.alerts.step;
+      document.getElementById('optPrayerAlert').checked = state.alerts.prayer;
+      document.getElementById('optMoonAlert').checked = state.alerts.moon;
+      document.getElementById('optWaterAlert').checked = state.alerts.water;
+      document.getElementById('optSoundAlert').checked = state.alerts.sound;
+      citySelect.value = state.city;
+      const anyOn = Object.values(state.alerts).some(Boolean);
+      document.getElementById('notifDot').classList.toggle('hidden', !anyOn);
+    }
+
+    // Event Listeners
+    toggleTrackingBtn.addEventListener('click', toggleTracking);
+
+    document.getElementById('resetStepsBtn').addEventListener('click', () => {
+      state.steps = 0;
+      state.reachedMilestones = [];
+      saveJSON(`firhus_steps_${todayKey}`, 0);
+      saveJSON(`firhus_milestones_${todayKey}`, []);
+      syncTodayToHistory();
+      updateStepUI();
+      renderArchive();
+      notifyUser('Sıfırlandı', 'Bugünkü adım sayacı sıfırlandı.');
+    });
+
+    document.getElementById('archiveTodayBtn').addEventListener('click', () => {
+      if (state.steps === 0) {
+        notifyUser('Arşiv', 'Arşivlemek için önce adım ekleyin.');
+        return;
+      }
+      // Save current day as archived snapshot under today's key (or previous free slot if already archived today)
+      const now = new Date();
+      let archiveKey = todayKey;
+      if (state.history[archiveKey] && state.history[archiveKey].archived) {
+        const d = new Date(now);
+        d.setDate(d.getDate() - 1);
+        while (state.history[getLocalDateKey(d)] && state.history[getLocalDateKey(d)].archived) {
+          d.setDate(d.getDate() - 1);
+        }
+        archiveKey = getLocalDateKey(d);
+      }
+      const m = calcMetrics(state.steps);
+      state.history[archiveKey] = {
+        steps: state.steps,
+        goal: state.goal,
+        distKm: Number(m.distKm.toFixed(2)),
+        cal: m.cal,
+        mins: m.mins,
+        archived: true
+      };
+      saveJSON('firhus_history', state.history);
+      renderArchive();
+      notifyUser('Arşivlendi', `${formatTurkishDate(archiveKey)} (${formatNumber(state.steps)} adım) kaydedildi.`);
+    });
+
+    document.getElementById('archiveList').addEventListener('click', e => {
+      const btn = e.target.closest('.del-arch-btn');
+      if (!btn) return;
+      const day = btn.dataset.delDay;
+      delete state.history[day];
+      saveJSON('firhus_history', state.history);
+      renderArchive();
+      notifyUser('Silindi', `${formatTurkishDate(day)} kaydı arşivden silindi.`);
+    });
+
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const keys = Object.keys(state.history).sort((a, b) => b.localeCompare(a));
+      if (keys.length === 0) {
+        notifyUser('Dışa Aktar', 'Dışa aktarılacak kayıt bulunamadı.');
+        return;
+      }
+      const rows = ['Tarih,Adim,Hedef,Mesafe_km,Kalori_kcal,Sure_dk'];
+      keys.forEach(k => {
+        const r = state.history[k];
+        rows.push(`${k},${r.steps || 0},${r.goal || state.goal},${(r.distKm || 0).toFixed(2)},${r.cal || 0},${r.mins || 0}`);
+      });
+      const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `firhus-adimsayar-arsiv-${todayKey}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      notifyUser('İndirildi', 'Adım arşivi CSV olarak dışa aktarıldı.');
+    });
+
+    document.querySelectorAll('.add-step-btn').forEach(btn => {
+      btn.addEventListener('click', () => addSteps(Number(btn.dataset.add)));
+    });
+
+    document.getElementById('nextTipBtn').addEventListener('click', () => {
+      tipIndex = (tipIndex + 1) % HEALTH_TIPS.length;
+      healthTipText.textContent = HEALTH_TIPS[tipIndex];
+    });
+
+    document.getElementById('exploreCats').addEventListener('click', e => {
+      const b = e.target.closest('.ecat-btn');
+      if (!b) return;
+      exploreCat = b.dataset.ecat;
+      renderExplore();
+    });
+
+    document.getElementById('exploreList').addEventListener('click', e => {
+      const b = e.target.closest('.speak-card-btn');
+      if (!b) return;
+      const item = EXPLORE_ITEMS.find(x => x.id === b.dataset.speakId);
+      if (item) speakArticle(item);
+    });
+
+    stopReadingBtn.addEventListener('click', () => {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+      stopReadingBtn.classList.add('hidden');
+    });
+
+    citySelect.addEventListener('change', () => {
+      state.city = citySelect.value;
+      saveJSON('firhus_city', state.city);
+      fetchPrayerTimes(state.city);
+    });
+
+    document.getElementById('saveGoalBtn').addEventListener('click', () => {
+      const g = Math.max(1000, Math.min(50000, Number(document.getElementById('goalInput').value) || 8000));
+      const s = Math.max(40, Math.min(120, Number(document.getElementById('strideInput').value) || 72));
+      const w = Math.max(30, Math.min(200, Number(document.getElementById('weightInput').value) || 75));
+      state.goal = g; state.strideCm = s; state.weightKg = w;
+      saveJSON('firhus_goal', g); saveJSON('firhus_stride', s); saveJSON('firhus_weight', w);
+      updateStepUI();
+      notifyUser('Kaydedildi', `Günlük hedef ${formatNumber(g)} adım olarak güncellendi.`);
+    });
+
+    ['optStepAlert', 'optPrayerAlert', 'optMoonAlert', 'optWaterAlert', 'optSoundAlert'].forEach(id => {
+      document.getElementById(id).addEventListener('change', () => {
+        state.alerts = {
+          step: document.getElementById('optStepAlert').checked,
+          prayer: document.getElementById('optPrayerAlert').checked,
+          moon: document.getElementById('optMoonAlert').checked,
+          water: document.getElementById('optWaterAlert').checked,
+          sound: document.getElementById('optSoundAlert').checked
+        };
+        saveJSON('firhus_alerts', state.alerts);
+        syncWaterTimer();
+        loadSettingsUI();
+      });
+    });
+
+    document.getElementById('requestPermBtn').addEventListener('click', async () => {
+      if (!('Notification' in window)) {
+        notifyUser('Bilgi', 'Tarayıcınız sistem bildirimlerini desteklemiyor; uygulama içi uyarılar aktif.');
+        return;
+      }
+      try {
+        const res = await Notification.requestPermission();
+        notifyUser('Bildirim İzni', res === 'granted' ? 'Sistem bildirimleri açıldı.' : 'Uygulama içi uyarılar kullanılacak.');
+      } catch (e) {
+        notifyUser('Bilgi', 'Uygulama içi bildirimler aktif.');
+      }
+    });
+
+    document.getElementById('testAlertBtn').addEventListener('click', () => {
+      notifyUser('Firhus Adımsayar', 'Örnek bildirim başarılı! Ayarlarınız çalışıyor.', true);
+    });
+
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('quickPrayerCard').addEventListener('click', () => switchTab('sky'));
+    document.getElementById('quickMoonCard').addEventListener('click', () => switchTab('sky'));
+    document.getElementById('notifBellBtn').addEventListener('click', () => switchTab('settings'));
+
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      state.darkMode = !state.darkMode;
+      saveJSON('firhus_dark', state.darkMode);
+      applyTheme();
+    });
+
+    const installModal = document.getElementById('installModal');
+    document.getElementById('installBtn').addEventListener('click', () => installModal.classList.remove('hidden'));
+    document.getElementById('closeInstallModal').addEventListener('click', () => installModal.classList.add('hidden'));
+    document.getElementById('okInstallModal').addEventListener('click', () => installModal.classList.add('hidden'));
+    installModal.addEventListener('click', e => {
+      if (e.target === installModal) installModal.classList.add('hidden');
+    });
+
+    // Init
+    applyTheme();
+    loadSettingsUI();
+    healthTipText.textContent = HEALTH_TIPS[0];
+    if (state.steps > 0) syncTodayToHistory();
+    checkDayRollover();
+    updateStepUI();
+    renderArchive();
+    setInterval(checkDayRollover, 60000);
+    renderExplore();
+    renderAstronomy();
+    fetchPrayerTimes(state.city);
+    syncWaterTimer();
+    setInterval(updatePrayerCountdown, 1000);
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>
